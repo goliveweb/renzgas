@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RENZ Gas Station | Prosperidad, Agusan del Sur</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Orbitron (Motorsport/Chrome Display), Rajdhani & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            sport: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            renzBlue: '#0047AB',
+            renzDeepBlue: '#031842',
+            renzRed: '#E60023',
+            renzCrimson: '#B8001F',
+            renzGold: '#FFB800',
+            renzYellow: '#FFE600',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       RENZ GAS STATION — CORE GRADIENT & GLASSMORPHISM ARCHITECTURE
+       ========================================================================== */
+    :root {
+      --glass-bg: rgba(9, 23, 56, 0.44);
+      --glass-bg-strong: rgba(7, 18, 46, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --royal-blue: #0047ab;
+      --crimson-red: #d90429;
+      --gold-amber: #ffb800;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-color: #031336;
+      /* Vibrant multi-stop brand gradient matching the RENZ graphic */
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(0, 102, 255, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 88% 22%, rgba(230, 0, 35, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 75% 65%, rgba(255, 184, 0, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 20% 82%, rgba(0, 71, 171, 0.7) 0%, transparent 50%),
+        linear-gradient(135deg, #021030 0%, #06276b 38%, #4d0924 72%, #8a1118 100%);
+      background-attachment: fixed;
+    }
+
+    /* Animated ambient aura overlays */
+    .ambient-aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 30%, rgba(0, 140, 255, 0.25), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 85% 40%, rgba(255, 30, 56, 0.25), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 50% 90%, rgba(255, 184, 0, 0.16), transparent 70%);
+      animation: auroraPulse 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.85; }
+      50% { transform: scale(1.06) translate(-1.5%, 1.5%); opacity: 1; }
+      100% { transform: scale(1.02) translate(1.5%, -1%); opacity: 0.9; }
+    }
+
+    /* Fixed 3D WebGL Canvas Layer */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none; /* Enabled dynamically when Explore 3D Mode is active */
+    }
+
+    #webgl-container.interactive-3d {
+      pointer-events: auto;
+      cursor: grab;
+    }
+
+    #webgl-container.interactive-3d:active {
+      cursor: grabbing;
+    }
+
+    /* Main Content Layer above Canvas */
+    .site-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       GLASSMORPHISM PANELS & SPECULAR BORDERS
+       ========================================================================== */
+    .glass-panel {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(12, 32, 78, 0.45) 55%,
+        rgba(85, 10, 28, 0.35) 100%
+      );
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+      border-left: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 18px 45px rgba(2, 8, 28, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(255, 210, 80, 0.5);
+      box-shadow:
+        0 24px 55px rgba(2, 8, 28, 0.68),
+        0 0 28px rgba(0, 132, 255, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    .glass-nav {
+      background: linear-gradient(
+        90deg,
+        rgba(4, 22, 62, 0.72) 0%,
+        rgba(10, 32, 84, 0.65) 50%,
+        rgba(92, 10, 28, 0.68) 100%
+      );
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .glass-input {
+      background: rgba(4, 15, 42, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      transition: all 0.25s ease;
+    }
+
+    .glass-input:focus {
+      outline: none;
+      border-color: #ffb800;
+      box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.25);
+      background: rgba(6, 22, 58, 0.78);
+    }
+
+    /* ==========================================================================
+       METALLIC CHROME & BRAND TYPOGRAPHY (MATCHING REFERENCE GRAPHIC)
+       ========================================================================== */
+    .chrome-text {
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #eef5ff 26%,
+        #9cb6d9 48%,
+        #ffffff 54%,
+        #d1e0f5 78%,
+        #7c98c2 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 71, 171, 0.85)) drop-shadow(0 2px 0 #042159);
+    }
+
+    .gold-banner-text {
+      background: linear-gradient(180deg, #fff699 0%, #ffd000 50%, #ff8c00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(120, 0, 15, 0.9));
+    }
+
+    .crimson-ribbon {
+      background: linear-gradient(90deg, #b8001f 0%, #f0082d 50%, #b8001f 100%);
+      border: 2px solid rgba(255, 220, 120, 0.65);
+      box-shadow:
+        0 10px 28px rgba(217, 4, 41, 0.55),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+
+    .royal-location-badge {
+      background: linear-gradient(90deg, #021d59 0%, #0047ab 50%, #021d59 100%);
+      border: 1.5px solid rgba(110, 185, 255, 0.65);
+      box-shadow:
+        0 8px 24px rgba(0, 45, 130, 0.6),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Racing stripe accents */
+    .racing-stripes {
+      background: repeating-linear-gradient(
+        -55deg,
+        #ffb800,
+        #ffb800 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #031230;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #0055d4, #e60023);
+      border-radius: 9999px;
+    }
+
+    /* 3D Card Tilt Effect */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Marquee Ticker Animation */
+    @keyframes tickerSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerSlide 28s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+  <!-- Ambient Layered Gradient Overlay -->
+  <div class="ambient-aurora"></div>
+
+  <!-- Real-Time Interactive 3D Three.js Canvas -->
+  <div id="webgl-container" aria-hidden="true"></div>
+
+  <!-- Floating Interactive 3D Controls HUD (Visible when 3D Explore Mode is toggled) -->
+  <div id="explore-hud" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-center gap-3 sm:gap-5 border-amber-400/60 shadow-2xl">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-300">
+        <i class="fa-solid fa-cube animate-spin" style="animation-duration: 6s;"></i>
+        <span>3D Station Orbit Active — Drag to Rotate • Scroll to Zoom</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="setCameraPreset('overview')" class="px-3 py-1.5 rounded-xl bg-blue-600/70 hover:bg-blue-500 text-xs font-bold transition">Canopy View</button>
+        <button onclick="setCameraPreset('pumps')" class="px-3 py-1.5 rounded-xl bg-red-600/70 hover:bg-red-500 text-xs font-bold transition">Fuel Pumps</button>
+        <button onclick="setCameraPreset('store')" class="px-3 py-1.5 rounded-xl bg-amber-500/80 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Mini-Mart</button>
+        <button onclick="toggleExplore3D(false)" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs font-extrabold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-xmark"></i> Exit 3D Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Website Content Wrapper -->
+  <div id="site-wrapper" class="site-content transition-opacity duration-500">
+
+    <!-- ========================================================================
+         1. STICKY GLASSMORPHISM NAVIGATION BAR
+         ======================================================================== -->
+    <header class="sticky top-0 z-40 glass-nav">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <!-- Custom SVG Emblem & Brand Title -->
+          <a href="#home" class="flex items-center gap-3 group">
+            <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-red-600 to-amber-500 p-0.5 shadow-lg group-hover:scale-105 transition-transform">
+              <div class="w-full h-full rounded-[14px] bg-slate-950/85 flex items-center justify-center">
+                <!-- Custom SVG Fuel Nozzle & Gauge Icon -->
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="nozzleRed" x1="0" y1="0" x2="64" y2="64">
+                      <stop offset="0%" stop-color="#FF3B5C"/>
+                      <stop offset="100%" stop-color="#B8001F"/>
+                    </linearGradient>
+                    <linearGradient id="fuelGold" x1="36" y1="16" x2="58" y2="52">
+                      <stop offset="0%" stop-color="#FFF066"/>
+                      <stop offset="100%" stop-color="#FF9900"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Gauge Arc -->
+                  <path d="M12 46C12 31.6406 23.6406 20 38 20" stroke="#0088FF" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M38 20C44.5 20 50.4 22.4 55 26.4" stroke="#FF1E38" stroke-width="4" stroke-linecap="round"/>
+                  <!-- Fuel Pump Nozzle -->
+                  <path d="M14 26L30 14L38 22L24 36L14 26Z" fill="url(#nozzleRed)"/>
+                  <path d="M33 17L46 12L49 17L37 22L33 17Z" fill="#E2E8F0"/>
+                  <!-- Golden Fuel Splash -->
+                  <path d="M47 16C52 22 55 32 52 46C48 39 45 31 45 21L47 16Z" fill="url(#fuelGold)"/>
+                  <circle cx="54" cy="36" r="2.5" fill="#FFD000"/>
+                  <circle cx="43" cy="39" r="2" fill="#FFD000"/>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-display font-black text-2xl tracking-wider chrome-text">RENZ</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded bg-red-600 text-white border border-amber-300/60">24/7</span>
+              </div>
+              <p class="text-[11px] font-sport font-bold tracking-widest uppercase text-amber-300 -mt-1">Gas Station • Prosperidad</p>
+            </div>
+          </a>
+
+          <!-- Desktop Nav Links -->
+          <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold">
+            <a href="#home" class="text-white/90 hover:text-amber-300 transition">Home</a>
+            <a href="#fuels" class="text-white/90 hover:text-amber-300 transition">Fuel Grades</a>
+            <a href="#calculator" class="text-white/90 hover:text-amber-300 transition">Fuel Calculator</a>
+            <a href="#services" class="text-white/90 hover:text-amber-300 transition">Amenities</a>
+            <a href="#location" class="text-white/90 hover:text-amber-300 transition">Map & Contact</a>
+          </nav>
+
+          <!-- Action Buttons -->
+          <div class="hidden sm:flex items-center gap-3">
+            <button onclick="toggleExplore3D(true)" class="glass-pill hover:bg-blue-600/40 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-vr-cardboard text-cyan-300"></i>
+              <span>Explore 3D</span>
+            </button>
+            <a href="#location" class="bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-red-600/30 border border-amber-200/50 flex items-center gap-2 transition">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Get Directions</span>
+            </a>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" class="lg:hidden glass-pill p-2.5 rounded-xl text-white" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-white/15 bg-slate-950/90 backdrop-blur-2xl px-4 pt-3 pb-5 space-y-2">
+        <a href="#home" class="block px-3 py-2.5 rounded-xl hover:bg-white/10 font-semibold">Home</a>
+        <a href="#fuels" class="block px-3 py-2.5 rounded-xl hover:bg-white/10 font-semibold">Fuel Grades & Live Prices</a>
+        <a href="#calculator" class="block px-3 py-2.5 rounded-xl hover:bg-white/10 font-semibold">Interactive Fuel Calculator</a>
+        <a href="#services" class="block px-3 py-2.5 rounded-xl hover:bg-white/10 font-semibold">Station Services & Amenities</a>
+        <a href="#location" class="block px-3 py-2.5 rounded-xl hover:bg-white/10 font-semibold">Google Map & Contact</a>
+        <div class="pt-2 flex gap-2">
+          <button onclick="toggleExplore3D(true)" class="flex-1 glass-pill py-2.5 rounded-xl text-xs font-bold text-cyan-300">
+            <i class="fa-solid fa-cube mr-1"></i> 3D View
+          </button>
+          <a href="#location" class="flex-1 text-center bg-gradient-to-r from-red-600 to-amber-500 py-2.5 rounded-xl text-xs font-extrabold">
+            Directions
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         LIVE FUEL PRICE TICKER BAR
+         ======================================================================== -->
+    <div class="relative z-30 bg-slate-950/60 backdrop-blur-md border-b border-white/15 py-2 overflow-hidden">
+      <div class="ticker-track flex items-center gap-10 text-xs sm:text-sm font-sport font-bold tracking-wide">
+        <div class="flex items-center gap-2 text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>LIVE PUMP RATES — PROSPERIDAD, AGUSAN DEL SUR:</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-red-600/80 text-white">BLAZE 95</span>
+          <span class="text-amber-300 font-extrabold">₱64.85 / L</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-600/80 text-white">TURBO 91</span>
+          <span class="text-amber-300 font-extrabold">₱62.40 / L</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500/90 text-slate-950">POWERMAX DIESEL</span>
+          <span class="text-amber-300 font-extrabold">₱57.90 / L</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-purple-600/80 text-white">X-TREME 100</span>
+          <span class="text-amber-300 font-extrabold">₱69.50 / L</span>
+        </div>
+        <div class="text-cyan-300">
+          <i class="fa-solid fa-bolt mr-1"></i> FREE AIR, WATER & WINDSHIELD WASH FOR ALL MOTORISTS!
+        </div>
+        <!-- Duplicate for seamless loop -->
+        <div class="flex items-center gap-2 text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>LIVE PUMP RATES — PROSPERIDAD, AGUSAN DEL SUR:</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-red-600/80 text-white">BLAZE 95</span>
+          <span class="text-amber-300 font-extrabold">₱64.85 / L</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-blue-600/80 text-white">TURBO 91</span>
+          <span class="text-amber-300 font-extrabold">₱62.40 / L</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500/90 text-slate-950">POWERMAX DIESEL</span>
+          <span class="text-amber-300 font-extrabold">₱57.90 / L</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         2. HERO SECTION (3D STATION BACKDROP + CHROME BRAND EMBLEM CARD)
+         ======================================================================== -->
+    <section id="home" class="relative min-h-[90vh] flex items-center py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        
+        <!-- Left Hero Brand Showcase (Glassmorphic Emblem & Headline) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-amber-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>OPEN 24/7 • MAHARLIKA HIGHWAY, PROSPERIDAD</span>
+          </div>
+
+          <!-- Brand Emblem Recreation matching Reference Graphic -->
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <!-- Top corner glow -->
+            <div class="absolute -top-20 -left-20 w-56 h-56 bg-blue-500/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -right-20 w-56 h-56 bg-red-600/35 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <span class="text-xs font-display tracking-[0.25em] text-cyan-300 uppercase">High-Octane Energy Hub</span>
+                <span class="h-px flex-1 bg-gradient-to-r from-cyan-400/60 to-transparent"></span>
+              </div>
+
+              <!-- Giant Chrome "RENZ" Typography -->
+              <h1 class="font-display font-black text-6xl sm:text-7xl md:text-8xl tracking-tight leading-none chrome-text select-none">
+                RENZ
+              </h1>
+
+              <!-- Crimson & Gold "GAS STATION" Ribbon -->
+              <div class="crimson-ribbon rounded-2xl px-5 py-2.5 sm:py-3 mt-2 inline-block w-full sm:w-auto">
+                <span class="font-display font-black text-2xl sm:text-4xl md:text-[42px] tracking-wider gold-banner-text block text-center">
+                  GAS STATION
+                </span>
+              </div>
+
+              <!-- Royal Blue Location Plate -->
+              <div class="mt-3 flex items-center justify-center sm:justify-start">
+                <div class="royal-location-badge rounded-xl px-4 py-2 flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                  <div class="w-6 h-3 rounded-sm racing-stripes opacity-90"></div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-red-600 shadow">
+                      <i class="fa-solid fa-location-dot text-xs"></i>
+                    </span>
+                    <span class="font-sport font-bold italic text-lg sm:text-xl tracking-wide text-white">
+                      Prosperidad, Agusan del Sur
+                    </span>
+                  </div>
+                  <div class="w-6 h-3 rounded-sm racing-stripes opacity-90"></div>
+                </div>
+              </div>
+
+              <p class="mt-5 text-slate-100/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+                Fueling Mindanao’s journey with precision-refined, high-detergent Euro-4 fuels, rapid service bays, and a modern 24-hour traveler convenience hub right in the heart of Agusan del Sur.
+              </p>
+
+              <!-- Primary & Secondary CTA Buttons -->
+              <div class="mt-7 flex flex-wrap items-center gap-4">
+                <a href="#calculator" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/25 flex items-center gap-2.5 transition transform hover:-translate-y-0.5">
+                  <i class="fa-solid fa-calculator"></i>
+                  <span>Calculate Fuel & Trip Cost</span>
+                </a>
+
+                <button onclick="toggleExplore3D(true)" class="px-6 py-3.5 rounded-2xl glass-pill hover:bg-blue-600/40 text-white font-bold text-sm sm:text-base flex items-center gap-2.5 transition transform hover:-translate-y-0.5 cursor-pointer">
+                  <i class="fa-solid fa-cube text-cyan-300"></i>
+                  <span>Interactive 3D Station</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats Row -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div class="glass-panel rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-xl sm:text-2xl text-amber-300">100 RON</div>
+              <div class="text-xs text-slate-200/80 mt-0.5">Peak Racing Octane</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-xl sm:text-2xl text-cyan-300">24 / 7</div>
+              <div class="text-xs text-slate-200/80 mt-0.5">Non-Stop Refueling</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-xl sm:text-2xl text-rose-400">Euro-4</div>
+              <div class="text-xs text-slate-200/80 mt-0.5">Clean Engine Formula</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero Interactive 3D Telemetry & Live Octane Gauge Widget -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="glass-panel rounded-3xl p-6 border-cyan-300/30">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-cyan-300">3D Live Telemetry</span>
+                <h2 class="font-display font-bold text-lg text-white">RENZ Canopy & Pump Control</h2>
+              </div>
+              <button onclick="toggleExplore3D(true)" class="px-3 py-1.5 rounded-xl bg-blue-600/60 hover:bg-blue-500 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Full 3D
+              </button>
+            </div>
+
+            <!-- Interactive SVG Tachometer / Fuel Pressure Gauge -->
+            <div class="relative flex flex-col items-center justify-center py-3">
+              <svg id="hero-gauge-svg" class="w-64 h-36 overflow-visible" viewBox="0 0 260 145">
+                <defs>
+                  <linearGradient id="gaugeArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0088FF"/>
+                    <stop offset="55%" stop-color="#FFD000"/>
+                    <stop offset="100%" stop-color="#FF1E38"/>
+                  </linearGradient>
+                </defs>
+                <!-- Outer Bezel -->
+                <path d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="18" stroke-linecap="round"/>
+                <!-- Colored Arc -->
+                <path d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="url(#gaugeArcGrad)" stroke-width="12" stroke-linecap="round"/>
+                <!-- Tick Marks -->
+                <g stroke="#ffffff" stroke-width="2.5" opacity="0.85">
+                  <line x1="34" y1="125" x2="46" y2="125"/>
+                  <line x1="52" y1="76" x2="62" y2="83"/>
+                  <line x1="92" y1="42" x2="98" y2="53"/>
+                  <line x1="130" y1="30" x2="130" y2="42"/>
+                  <line x1="168" y1="42" x2="162" y2="53"/>
+                  <line x1="208" y1="76" x2="198" y2="83"/>
+                  <line x1="226" y1="125" x2="214" y2="125"/>
+                </g>
+                <!-- Animated Needle -->
+                <g id="gauge-needle" style="transform-origin: 130px 130px; transform: rotate(38deg); transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                  <polygon points="126,130 130,36 134,130" fill="#FF1E38"/>
+                  <circle cx="130" cy="130" r="12" fill="#0F172A" stroke="#FFB800" stroke-width="3"/>
+                </g>
+              </svg>
+              <div class="text-center -mt-2">
+                <span id="gauge-readout-title" class="font-display font-black text-xl text-amber-300">BLAZE 95 RON</span>
+                <p id="gauge-readout-sub" class="text-xs text-slate-200/80">Optimal Combustion • High-Detergent Additive</p>
+              </div>
+            </div>
+
+            <!-- Camera Angle Switcher Pills -->
+            <div class="mt-4 pt-4 border-t border-white/15">
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 mb-2 font-semibold">Switch 3D Station Camera Angle:</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setCameraPreset('overview')" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-blue-600/60 border border-white/20 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-gas-pump text-amber-300 mr-1"></i> Canopy
+                </button>
+                <button onclick="setCameraPreset('pumps')" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-red-600/60 border border-white/20 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-gauge-high text-red-400 mr-1"></i> Pumps
+                </button>
+                <button onclick="setCameraPreset('store')" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-amber-500/60 border border-white/20 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-store text-cyan-300 mr-1"></i> Mini-Mart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. LIVE FUEL GRADES & PRICING SHOWCASE
+         ======================================================================== -->
+    <section id="fuels" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <span class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-amber-300">
+              Precision Refined Fuels
+            </span>
+            <h2 class="font-display font-black text-3xl sm:text-5xl mt-3 chrome-text">
+              FUEL GRADES & LIVE RATES
+            </h2>
+            <p class="text-slate-200/85 mt-2 max-w-2xl text-sm sm:text-base">
+              Engineered for maximum mileage, cleaner injectors, and instant throttle response across Agusan del Sur’s highways. Click any fuel card to preview its octane curve on the live gauge.
+            </p>
+          </div>
+
+          <!-- Currency / Unit Display Toggle -->
+          <div class="glass-panel rounded-2xl p-1.5 inline-flex items-center self-start">
+            <button id="unit-liter-btn" onclick="setPriceUnit('liter')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-red-600 text-white text-xs font-extrabold transition cursor-pointer">
+              ₱ PHP / Liter
+            </button>
+            <button id="unit-gallon-btn" onclick="setPriceUnit('gallon')" class="px-4 py-2 rounded-xl text-slate-300 hover:text-white text-xs font-bold transition cursor-pointer">
+              ₱ PHP / Gallon
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Fuel Grade Glass Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <!-- Card 1: RENZ Blaze 95 -->
+          <div onclick="selectFuelCard('blaze95', 38, 'BLAZE 95 RON', 'Premium 95 Octane • Anti-Carbon Shield')" class="glass-panel tilt-card rounded-3xl p-6 cursor-pointer group relative overflow-hidden">
+            <div class="absolute top-0 right-0 px-3 py-1 bg-red-600 text-[10px] font-black uppercase tracking-widest rounded-bl-2xl">
+              Most Popular
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center text-white text-xl shadow-lg mb-4 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <div class="text-xs font-bold text-rose-300 uppercase tracking-wider">Premium Gasoline</div>
+            <h3 class="font-display font-black text-2xl text-white mt-0.5">RENZ Blaze 95</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-black text-3xl text-amber-300 fuel-price" data-liter="64.85">₱64.85</span>
+              <span class="text-xs text-slate-300 fuel-unit">/ Liter</span>
+            </div>
+            <!-- Octane Bar -->
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-300">Octane Rating</span>
+                <span class="text-rose-400">95 RON</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900/80 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-red-600 rounded-full" style="width: 85%;"></div>
+              </div>
+            </div>
+            <ul class="mt-5 space-y-2 text-xs text-slate-200/90 border-t border-white/15 pt-4">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Superior knock protection</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Active deposit-control detergents</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Ideal for modern sedans & SUVs</li>
+            </ul>
+          </div>
+
+          <!-- Card 2: RENZ Turbo 91 -->
+          <div onclick="selectFuelCard('turbo91', 10, 'TURBO 91 RON', 'Unleaded 91 Octane • Everyday Mileage')" class="glass-panel tilt-card rounded-3xl p-6 cursor-pointer group relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center text-white text-xl shadow-lg mb-4 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Unleaded Gasoline</div>
+            <h3 class="font-display font-black text-2xl text-white mt-0.5">RENZ Turbo 91</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-black text-3xl text-amber-300 fuel-price" data-liter="62.40">₱62.40</span>
+              <span class="text-xs text-slate-300 fuel-unit">/ Liter</span>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-300">Octane Rating</span>
+                <span class="text-cyan-400">91 RON</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900/80 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full" style="width: 72%;"></div>
+              </div>
+            </div>
+            <ul class="mt-5 space-y-2 text-xs text-slate-200/90 border-t border-white/15 pt-4">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Smooth daily city & highway cruising</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Anti-corrosion fuel system formula</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Great for motorcycles & compact cars</li>
+            </ul>
+          </div>
+
+          <!-- Card 3: RENZ PowerMax Diesel -->
+          <div onclick="selectFuelCard('diesel', -18, 'POWERMAX DIESEL', 'Euro-4 Clean Diesel • High Cetane Torque')" class="glass-panel tilt-card rounded-3xl p-6 cursor-pointer group relative overflow-hidden">
+            <div class="absolute top-0 right-0 px-3 py-1 bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-widest rounded-bl-2xl">
+              Euro-4 Clean
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 text-xl shadow-lg mb-4 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">Heavy-Duty Diesel</div>
+            <h3 class="font-display font-black text-2xl text-white mt-0.5">PowerMax Diesel</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-black text-3xl text-amber-300 fuel-price" data-liter="57.90">₱57.90</span>
+              <span class="text-xs text-slate-300 fuel-unit">/ Liter</span>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-300">Cetane Index</span>
+                <span class="text-amber-300">55 CN+</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900/80 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-yellow-300 to-amber-500 rounded-full" style="width: 88%;"></div>
+              </div>
+            </div>
+            <ul class="mt-5 space-y-2 text-xs text-slate-200/90 border-t border-white/15 pt-4">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Ultra-low sulfur Euro-4 compliant</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Extra pulling torque for pickups & vans</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> High-flow truck lane available</li>
+            </ul>
+          </div>
+
+          <!-- Card 4: RENZ X-treme 100 -->
+          <div onclick="selectFuelCard('xtreme100', 74, 'X-TREME 100 RON', 'Max Performance Racing Octane')" class="glass-panel tilt-card rounded-3xl p-6 cursor-pointer group relative overflow-hidden">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-red-600 flex items-center justify-center text-white text-xl shadow-lg mb-4 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-gauge-high"></i>
+            </div>
+            <div class="text-xs font-bold text-purple-300 uppercase tracking-wider">Performance Racing</div>
+            <h3 class="font-display font-black text-2xl text-white mt-0.5">X-treme 100</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="font-display font-black text-3xl text-amber-300 fuel-price" data-liter="69.50">₱69.50</span>
+              <span class="text-xs text-slate-300 fuel-unit">/ Liter</span>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-300">Octane Rating</span>
+                <span class="text-purple-300">100 RON</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900/80 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-red-500 via-purple-500 to-amber-300 rounded-full" style="width: 98%;"></div>
+              </div>
+            </div>
+            <ul class="mt-5 space-y-2 text-xs text-slate-200/90 border-t border-white/15 pt-4">
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Maximum horsepower & turbo boost</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Friction-modifier additive package</li>
+              <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Built for high-compression engines</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. INTERACTIVE FUEL COST & TRIP ESTIMATOR
+         ======================================================================== -->
+    <section id="calculator" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="glass-panel rounded-[2rem] p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+          <div class="absolute -right-24 -top-24 w-72 h-72 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-24 -bottom-24 w-72 h-72 bg-blue-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
+            
+            <!-- Left Controls -->
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <span class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-cyan-300">
+                  Smart Driver Tool
+                </span>
+                <h2 class="font-display font-black text-3xl sm:text-4xl mt-3 chrome-text">
+                  FUEL COST & TRIP ESTIMATOR
+                </h2>
+                <p class="text-slate-200/85 text-sm sm:text-base mt-2">
+                  Planning a drive from Prosperidad to Butuan, Davao, or Surigao? Calculate exact fuel liters, budget in Philippine Pesos (₱), and RENZ Rewards points instantly.
+                </p>
+              </div>
+
+              <!-- Mode Tabs -->
+              <div class="flex flex-wrap gap-2">
+                <button id="calc-mode-liters" onclick="setCalcMode('liters')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+                  By Liters
+                </button>
+                <button id="calc-mode-budget" onclick="setCalcMode('budget')" class="px-4 py-2.5 rounded-xl glass-pill text-white/85 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                  By Peso Budget (₱)
+                </button>
+                <button id="calc-mode-trip" onclick="setCalcMode('trip')" class="px-4 py-2.5 rounded-xl glass-pill text-white/85 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                  By Trip Distance (km)
+                </button>
+              </div>
+
+              <!-- Inputs Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Select RENZ Fuel Grade</label>
+                  <select id="calc-fuel-select" onchange="calculateFuel()" class="glass-input w-full rounded-xl px-4 py-3 text-sm font-semibold">
+                    <option value="64.85" data-name="RENZ Blaze 95">RENZ Blaze 95 (₱64.85/L)</option>
+                    <option value="62.40" data-name="RENZ Turbo 91">RENZ Turbo 91 (₱62.40/L)</option>
+                    <option value="57.90" data-name="PowerMax Diesel">PowerMax Diesel (₱57.90/L)</option>
+                    <option value="69.50" data-name="X-treme 100">X-treme 100 (₱69.50/L)</option>
+                  </select>
+                </div>
+
+                <!-- Dynamic Input 1 -->
+                <div id="input-group-primary">
+                  <label id="primary-input-label" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Fuel Volume (Liters)</label>
+                  <input id="calc-primary-input" type="number" min="1" step="0.5" value="35" oninput="calculateFuel()" class="glass-input w-full rounded-xl px-4 py-3 text-sm font-bold" />
+                </div>
+
+                <!-- Dynamic Input 2 (Shown for Trip Mode) -->
+                <div id="input-group-efficiency" class="hidden sm:col-span-2">
+                  <div class="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
+                    <span>Vehicle Fuel Efficiency (km / Liter)</span>
+                    <span id="efficiency-badge" class="text-amber-300">12 km/L (SUV / Sedan)</span>
+                  </div>
+                  <input id="calc-efficiency-input" type="range" min="4" max="35" value="12" oninput="calculateFuel()" class="w-full accent-amber-400 cursor-pointer" />
+                  <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                    <span>4 km/L (Heavy Truck)</span>
+                    <span>12 km/L (Car/SUV)</span>
+                    <span>28+ km/L (Motorcycle)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Preset Buttons -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="text-xs text-slate-300 font-semibold mr-1">Quick Presets:</span>
+                <button onclick="applyCalcPreset('liters', 5)" class="glass-pill hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">5L Moto</button>
+                <button onclick="applyCalcPreset('liters', 40)" class="glass-pill hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">40L Full Tank</button>
+                <button onclick="applyCalcPreset('budget', 1000)" class="glass-pill hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">₱1,000 Load</button>
+                <button onclick="applyCalcPreset('trip', 260)" class="glass-pill hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Prosperidad → Davao (260km)</button>
+              </div>
+            </div>
+
+            <!-- Right Digital Pump Display Receipt -->
+            <div class="lg:col-span-5">
+              <div class="rounded-3xl bg-slate-950/80 border-2 border-amber-400/50 p-6 sm:p-7 shadow-2xl relative">
+                <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="font-display text-xs tracking-widest text-amber-300 uppercase">RENZ Digital Dispenser</span>
+                </div>
+
+                <div class="mt-5 space-y-4">
+                  <div class="bg-slate-900/90 rounded-2xl p-4 border border-blue-500/30">
+                    <div class="text-xs text-slate-400 uppercase font-bold">Total Estimated Cost</div>
+                    <div id="result-pesos" class="font-display font-black text-4xl sm:text-5xl text-amber-300 mt-1">₱2,269.75</div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-900/90 rounded-2xl p-4 border border-white/10">
+                      <div class="text-xs text-slate-400 uppercase font-bold">Fuel Volume</div>
+                      <div id="result-liters" class="font-display font-bold text-2xl text-cyan-300 mt-1">35.00 L</div>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-2xl p-4 border border-white/10">
+                      <div class="text-xs text-slate-400 uppercase font-bold">Est. Range</div>
+                      <div id="result-range" class="font-display font-bold text-2xl text-emerald-400 mt-1">420 km</div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between bg-gradient-to-r from-blue-900/60 to-red-900/60 rounded-xl px-4 py-3 border border-white/15">
+                    <div class="flex items-center gap-2 text-xs font-bold text-white">
+                      <i class="fa-solid fa-star text-amber-300"></i>
+                      <span>RENZ Rewards Earned</span>
+                    </div>
+                    <span id="result-points" class="font-display font-extrabold text-sm text-amber-300">+45 PTS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. STATION AMENITIES & DRIVER SERVICES
+         ======================================================================== -->
+    <section id="services" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-amber-300">
+            More Than Just A Fuel Stop
+          </span>
+          <h2 class="font-display font-black text-3xl sm:text-5xl mt-3 chrome-text">
+            STATION SERVICES & AMENITIES
+          </h2>
+          <p class="text-slate-200/85 mt-3 text-sm sm:text-base">
+            Designed for commuters, long-haul trucks, riders, and families traveling along the Pan-Philippine Highway in Prosperidad.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Service 1 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-blue-600/40 border border-blue-400/50 flex items-center justify-center text-cyan-300 text-2xl mb-5">
+              <i class="fa-solid fa-store"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">24/7 RENZ Mini-Mart & Café</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              Freshly brewed Barako & iced coffee, chilled beverages, road snacks, phone load, and travel essentials open around the clock.
+            </p>
+          </div>
+
+          <!-- Service 2 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-red-600/40 border border-red-400/50 flex items-center justify-center text-rose-300 text-2xl mb-5">
+              <i class="fa-solid fa-wind"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Free Digital Air & Water Bay</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              Complimentary calibrated digital tire inflators, radiator water refill, and windshield cleaning by our friendly forecourt attendants.
+            </p>
+          </div>
+
+          <!-- Service 3 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/30 border border-amber-400/50 flex items-center justify-center text-amber-300 text-2xl mb-5">
+              <i class="fa-solid fa-oil-can"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Express Lube & Oil Center</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              Synthetic motor oils, brake fluids, coolants, and quick battery & wiper checks so your vehicle stays road-ready.
+            </p>
+          </div>
+
+          <!-- Service 4 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/30 border border-emerald-400/50 flex items-center justify-center text-emerald-300 text-2xl mb-5">
+              <i class="fa-solid fa-id-card-clip"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Corporate & Fleet Accounts</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              Dedicated PO invoicing, volume fuel rebates, and driver tracking cards for Agusan del Sur logistics, agricultural, and commercial fleets.
+            </p>
+          </div>
+
+          <!-- Service 5 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-purple-500/30 border border-purple-400/50 flex items-center justify-center text-purple-300 text-2xl mb-5">
+              <i class="fa-solid fa-restroom"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Spotless Executive Restrooms</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              Sanitized hourly, well-lit, and spacious comfort rooms with PWD access for families and long-distance travelers.
+            </p>
+          </div>
+
+          <!-- Service 6 -->
+          <div class="glass-panel rounded-3xl p-7">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/30 border border-cyan-400/50 flex items-center justify-center text-cyan-300 text-2xl mb-5">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">LED Canopy & 24/7 CCTV Security</h3>
+            <p class="text-slate-200/80 text-sm mt-2 leading-relaxed">
+              High-luminance canopy lighting, wide turning radius for 10-wheelers, and round-the-clock security monitoring for safe night stops.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. LOCATION, GOOGLE MAP & CONTACT DETAILS SECTION
+         ======================================================================== -->
+    <section id="location" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="glass-pill px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-amber-300">
+            Visit Us Today
+          </span>
+          <h2 class="font-display font-black text-3xl sm:text-5xl mt-3 chrome-text">
+            LOCATION, GOOGLE MAP & CONTACT
+          </h2>
+          <p class="text-slate-200/85 mt-2 max-w-2xl text-sm sm:text-base">
+            Conveniently situated along the National Highway (Maharlika Highway) in Prosperidad, Agusan del Sur.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          <!-- Left Column: Google Map & Quick Navigation -->
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <div class="glass-panel rounded-3xl p-3 sm:p-4 flex-1 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                  <span class="font-sport font-bold text-base sm:text-lg text-white">
+                    RENZ Gas Station — Prosperidad, Agusan del Sur
+                  </span>
+                </div>
+                <a href="https://maps.google.com/?q=Prosperidad,+Agusan+del+Sur,+Philippines" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-diamond-turn-right"></i> Open in Google Maps
+                </a>
+              </div>
+
+              <!-- Embedded Google Map Centered on Prosperidad, Agusan del Sur -->
+              <div class="relative w-full h-[360px] sm:h-[430px] rounded-2xl overflow-hidden border border-white/25 shadow-inner">
+                <iframe
+                  title="RENZ Gas Station Prosperidad Agusan del Sur Map"
+                  src="https://maps.google.com/maps?q=Prosperidad,%20Agusan%20del%20Sur,%20Philippines&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  class="w-full h-full border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+
+              <!-- Landmark Highway Directions Strip -->
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="glass-pill rounded-xl p-3 flex items-center gap-2.5">
+                  <i class="fa-solid fa-road text-amber-300 text-base"></i>
+                  <div>
+                    <div class="font-bold text-white">Highway Access</div>
+                    <div class="text-slate-300">Maharlika Hwy (AH26)</div>
+                  </div>
+                </div>
+                <div class="glass-pill rounded-xl p-3 flex items-center gap-2.5">
+                  <i class="fa-solid fa-landmark text-cyan-300 text-base"></i>
+                  <div>
+                    <div class="font-bold text-white">Near Landmark</div>
+                    <div class="text-slate-300">Prosperidad Poblacion Center</div>
+                  </div>
+                </div>
+                <div class="glass-pill rounded-xl p-3 flex items-center gap-2.5">
+                  <i class="fa-solid fa-parking text-emerald-300 text-base"></i>
+                  <div>
+                    <div class="font-bold text-white">Wide Forecourt</div>
+                    <div class="text-slate-300">Cars, SUVs & 10-Wheelers</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Complete Contact Details & Direct Inquiry Form -->
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Contact Details Card -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
+              <h3 class="font-display font-bold text-xl text-amber-300 flex items-center gap-2">
+                <i class="fa-solid fa-address-card"></i>
+                <span>Station Contact Details</span>
+              </h3>
+
+              <div class="space-y-4 text-sm">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-xl bg-red-600/40 border border-red-400/50 flex items-center justify-center text-rose-300 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-location-dot"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">Station Address</div>
+                    <p class="text-slate-200/85">National Highway (Maharlika Hwy), Barangay Poblacion, Prosperidad, 8500 Agusan del Sur, Philippines</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-xl bg-blue-600/40 border border-blue-400/50 flex items-center justify-center text-cyan-300 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-phone-volume"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">24/7 Station Hotline & Dispatch</div>
+                    <p class="text-slate-200/85">+63 917 842 7369 (Globe/Viber)</p>
+                    <p class="text-slate-200/85">(085) 343-7890 (Landline)</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/30 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-envelope"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">Email & Fleet Inquiries</div>
+                    <p class="text-slate-200/85">support@renzgasstation.ph</p>
+                    <p class="text-slate-200/85">fleet@renzgasstation.ph</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/30 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-clock"></i>
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">Operating Hours</div>
+                    <p class="text-emerald-300 font-semibold">Open 24 Hours / 7 Days a Week (Including Holidays)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Contact / Fleet Account Form -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7">
+              <h3 class="font-display font-bold text-lg text-white mb-4">Send a Message or Fleet Request</h3>
+              <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" required placeholder="Your Full Name" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                  <input type="tel" required placeholder="Mobile Number (+63)" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+                <select class="glass-input w-full rounded-xl px-4 py-2.5 text-sm">
+                  <option value="general">General Station Inquiry</option>
+                  <option value="fleet">Corporate / Fleet Fuel Account</option>
+                  <option value="bulk">Bulk Diesel Delivery (Agusan del Sur)</option>
+                  <option value="rewards">RENZ Loyalty Rewards Card</option>
+                </select>
+                <textarea rows="3" required placeholder="How can our Prosperidad station team help you?" class="glass-input w-full rounded-xl px-4 py-2.5 text-sm"></textarea>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+                  <i class="fa-solid fa-paper-plane mr-1.5"></i> Send Message to RENZ Team
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         7. GLASSMORPHIC FOOTER
+         ======================================================================== -->
+    <footer class="mt-12 border-t border-white/20 bg-slate-950/75 backdrop-blur-2xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="md:col-span-2 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="font-display font-black text-3xl chrome-text">RENZ</span>
+              <span class="px-2.5 py-0.5 rounded bg-red-600 font-display font-bold text-xs text-amber-300 border border-amber-300/50">GAS STATION</span>
+            </div>
+            <p class="text-sm text-slate-300 max-w-md leading-relaxed">
+              Your trusted high-octane refueling landmark in Prosperidad, Agusan del Sur. Delivering clean Euro-4 fuels, fast forecourt service, and 24/7 traveler comfort.
+            </p>
+            <div class="flex items-center gap-3 pt-2">
+              <a href="#location" class="w-9 h-9 rounded-xl glass-pill flex items-center justify-center hover:bg-blue-600 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#location" class="w-9 h-9 rounded-xl glass-pill flex items-center justify-center hover:bg-pink-600 transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#location" class="w-9 h-9 rounded-xl glass-pill flex items-center justify-center hover:bg-emerald-600 transition" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-amber-300 mb-3">Quick Navigation</h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li><a href="#home" class="hover:text-white transition">Home & 3D Canopy</a></li>
+              <li><a href="#fuels" class="hover:text-white transition">Live Fuel Rates</a></li>
+              <li><a href="#calculator" class="hover:text-white transition">Fuel Cost Estimator</a></li>
+              <li><a href="#services" class="hover:text-white transition">Amenities & Fleet</a></li>
+              <li><a href="#location" class="hover:text-white transition">Google Map & Contact</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-amber-300 mb-3">Forecourt Safety</h4>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li><i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1.5"></i> Turn off engine before refueling</li>
+              <li><i class="fa-solid fa-ban-smoking text-rose-400 mr-1.5"></i> Strictly no smoking or open flames</li>
+              <li><i class="fa-solid fa-mobile-screen-button text-cyan-400 mr-1.5"></i> Avoid mobile phone use near pumps</li>
+              <li><i class="fa-solid fa-motorcycle text-emerald-400 mr-1.5"></i> Dismount motorcycles when fueling</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p>© <span id="year-span"></span> RENZ Gas Station — Prosperidad, Agusan del Sur. All Rights Reserved.</p>
+          <p>Maharlika Highway, Poblacion, Prosperidad, Agusan del Sur, Philippines</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Custom Toast Notification Modal (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-50 max-w-sm transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-panel rounded-2xl p-4 border-emerald-400/60 shadow-2xl flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/30 border border-emerald-400 flex items-center justify-center text-emerald-300 shrink-0">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <h4 id="toast-title" class="font-bold text-sm text-white">Message Sent!</h4>
+        <p id="toast-msg" class="text-xs text-slate-200 mt-0.5">Thank you for contacting RENZ Gas Station Prosperidad.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: THREE.JS 3D GAS STATION + INTERACTIVE UI LOGIC
+       ========================================================================== -->
+  <script>
+    // Set current year in footer
+    document.getElementById('year-span').textContent = new Date().getFullYear();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Custom Toast Notification Helper
+    let toastTimeout;
+    function showToast(title, message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 4500);
+    }
+
+    // Contact Form Handler
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      showToast(
+        'Inquiry Received — RENZ Prosperidad',
+        'Our station supervisor in Prosperidad, Agusan del Sur will reach out shortly.'
+      );
+      e.target.reset();
+    }
+
+    // ========================================================================
+    // FUEL PRICING UNIT TOGGLE & GAUGE INTERACTION
+    // ========================================================================
+    function setPriceUnit(unit) {
+      const literBtn = document.getElementById('unit-liter-btn');
+      const gallonBtn = document.getElementById('unit-gallon-btn');
+      const priceEls = document.querySelectorAll('.fuel-price');
+      const unitEls = document.querySelectorAll('.fuel-unit');
+
+      if (unit === 'liter') {
+        literBtn.className = 'px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-red-600 text-white text-xs font-extrabold transition cursor-pointer';
+        gallonBtn.className = 'px-4 py-2 rounded-xl text-slate-300 hover:text-white text-xs font-bold transition cursor-pointer';
+        priceEls.forEach(el => {
+          const val = parseFloat(el.dataset.liter);
+          el.textContent = '₱' + val.toFixed(2);
+        });
+        unitEls.forEach(el => el.textContent = '/ Liter');
+      } else {
+        gallonBtn.className = 'px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-red-600 text-white text-xs font-extrabold transition cursor-pointer';
+        literBtn.className = 'px-4 py-2 rounded-xl text-slate-300 hover:text-white text-xs font-bold transition cursor-pointer';
+        priceEls.forEach(el => {
+          const val = parseFloat(el.dataset.liter) * 3.78541;
+          el.textContent = '₱' + val.toFixed(2);
+        });
+        unitEls.forEach(el => el.textContent = '/ Gallon');
+      }
+    }
+
+    function selectFuelCard(id, angle, title, subtitle) {
+      const needle = document.getElementById('gauge-needle');
+      if (needle) {
+        needle.style.transform = `rotate(${angle}deg)`;
+      }
+      document.getElementById('gauge-readout-title').textContent = title;
+      document.getElementById('gauge-readout-sub').textContent = subtitle;
+      showToast(title, subtitle);
+    }
+
+    // ========================================================================
+    // INTERACTIVE FUEL COST & TRIP CALCULATOR
+    // ========================================================================
+    let currentCalcMode = 'liters';
+
+    function setCalcMode(mode) {
+      currentCalcMode = mode;
+      const modes = ['liters', 'budget', 'trip'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`calc-mode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl glass-pill text-white/85 hover:text-white text-xs sm:text-sm font-bold transition cursor-pointer';
+        }
+      });
+
+      const label = document.getElementById('primary-input-label');
+      const input = document.getElementById('calc-primary-input');
+      const effGroup = document.getElementById('input-group-efficiency');
+
+      if (mode === 'liters') {
+        label.textContent = 'Fuel Volume (Liters)';
+        input.value = 35;
+        effGroup.classList.add('hidden');
+      } else if (mode === 'budget') {
+        label.textContent = 'Fuel Budget (₱ PHP)';
+        input.value = 1500;
+        effGroup.classList.add('hidden');
+      } else if (mode === 'trip') {
+        label.textContent = 'Trip Distance (Kilometers)';
+        input.value = 180;
+        effGroup.classList.remove('hidden');
+      }
+      calculateFuel();
+    }
+
+    function applyCalcPreset(mode, value) {
+      setCalcMode(mode);
+      document.getElementById('calc-primary-input').value = value;
+      calculateFuel();
+    }
+
+    function calculateFuel() {
+      const pricePerLiter = parseFloat(document.getElementById('calc-fuel-select').value) || 64.85;
+      const primaryVal = Math.max(0, parseFloat(document.getElementById('calc-primary-input').value) || 0);
+      const kmPerLiter = parseFloat(document.getElementById('calc-efficiency-input').value) || 12;
+
+      document.getElementById('efficiency-badge').textContent = `${kmPerLiter} km/L`;
+
+      let liters = 0;
+      let pesos = 0;
+      let rangeKm = 0;
+
+      if (currentCalcMode === 'liters') {
+        liters = primaryVal;
+        pesos = liters * pricePerLiter;
+        rangeKm = liters * kmPerLiter;
+      } else if (currentCalcMode === 'budget') {
+        pesos = primaryVal;
+        liters = pesos / pricePerLiter;
+        rangeKm = liters * kmPerLiter;
+      } else if (currentCalcMode === 'trip') {
+        rangeKm = primaryVal;
+        liters = rangeKm / kmPerLiter;
+        pesos = liters * pricePerLiter;
+      }
+
+      const points = Math.floor(pesos / 50);
+
+      document.getElementById('result-pesos').textContent = '₱' + pesos.toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      document.getElementById('result-liters').textContent = liters.toFixed(2) + ' L';
+      document.getElementById('result-range').textContent = Math.round(rangeKm).toLocaleString() + ' km';
+      document.getElementById('result-points').textContent = `+${points} PTS`;
+    }
+
+    // Initialize default calculation
+    calculateFuel();
+
+    // ========================================================================
+    // 3D CARD HOVER TILT EFFECT
+    // ========================================================================
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0px)';
+      });
+    });
+
+    // ========================================================================
+    // THREE.JS REAL-TIME INTERACTIVE 3D RENZ GAS STATION SCENE
+    // ========================================================================
+    let scene, camera, renderer;
+    let stationGroup, fuelParticles, nozzleGroup;
+    let isExploreMode = false;
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    let targetOrbit = { theta: 0.58, phi: 1.24, radius: 24 };
+    let currentOrbit = { theta: 0.58, phi: 1.24, radius: 24 };
+    let lookAtTarget = new THREE.Vector3(0, 2.2, 0);
+    let desiredLookAt = new THREE.Vector3(0, 2.2, 0);
+    let mouseParallax = { x: 0, y: 0 };
+
+    // Create procedural canvas texture for the glowing "RENZ" canopy fascia
+    function createRenzSignTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      // Crimson Red Metallic Background
+      const grad = ctx.createLinearGradient(0, 0, 1024, 256);
+      grad.addColorStop(0, '#a8001c');
+      grad.addColorStop(0.5, '#eb0028');
+      grad.addColorStop(1, '#990018');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 256);
+
+      // Electric Blue Bottom Trim
+      ctx.fillStyle = '#00aaff';
+      ctx.fillRect(0, 224, 1024, 32);
+
+      // Bold Chrome/White "RENZ" Text
+      ctx.font = '900 148px Orbitron, Arial Black, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.shadowColor = 'rgba(0, 35, 110, 0.9)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('RENZ', 512, 118);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function init3DScene() {
+      const container = document.getElementById('webgl-container');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x04153b, 0.018);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(14, 9, 18);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Lighting Setup (Royal Blue, Warm Golden Canopy & Crimson Rim)
+      const ambientLight = new THREE.AmbientLight(0x8ab4ff, 0.75);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfff2cc, 1.1);
+      dirLight.position.set(16, 28, 18);
+      dirLight.castShadow = true;
+      scene.add(dirLight);
+
+      const blueRimLight = new THREE.PointLight(0x0088ff, 2.2, 45);
+      blueRimLight.position.set(-14, 8, 12);
+      scene.add(blueRimLight);
+
+      const redRimLight = new THREE.PointLight(0xff1e38, 2.0, 45);
+      redRimLight.position.set(16, 7, -10);
+      scene.add(redRimLight);
+
+      stationGroup = new THREE.Group();
+      scene.add(stationGroup);
+
+      // 1. Asphalt Forecourt Ground Disc
+      const groundGeo = new THREE.CylinderGeometry(24, 24, 0.3, 48);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x0b152c,
+        roughness: 0.65,
+        metalness: 0.25,
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.position.y = -0.15;
+      ground.receiveShadow = true;
+      stationGroup.add(ground);
+
+      // Glowing Blue & Gold Forecourt Ring
+      const ringGeo = new THREE.RingGeometry(15.5, 16.0, 64);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x00aaff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.45,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02;
+      stationGroup.add(ring);
+
+      // 2. Modern RENZ Gas Station Canopy (Red & Glowing Electric Blue LED Trim)
+      const canopyGroup = new THREE.Group();
+      canopyGroup.position.set(-1.5, 6.2, 1.5);
+      stationGroup.add(canopyGroup);
+
+      const signTexture = createRenzSignTexture();
+      const signMat = new THREE.MeshStandardMaterial({
+        map: signTexture,
+        emissive: 0x440008,
+        emissiveIntensity: 0.6,
+        roughness: 0.3,
+        metalness: 0.4,
+      });
+      const roofTopMat = new THREE.MeshStandardMaterial({
+        color: 0xd90429,
+        roughness: 0.35,
+        metalness: 0.5,
+      });
+
+      const canopyMaterials = [
+        signMat, // right
+        signMat, // left
+        roofTopMat, // top
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }), // ceiling
+        signMat, // front
+        signMat, // back
+      ];
+
+      const canopyGeo = new THREE.BoxGeometry(13, 1.5, 9);
+      const canopyMesh = new THREE.Mesh(canopyGeo, canopyMaterials);
+      canopyMesh.castShadow = true;
+      canopyGroup.add(canopyMesh);
+
+      // Glowing Cyan/Blue LED Under-Rim
+      const ledRimGeo = new THREE.BoxGeometry(13.2, 0.16, 9.2);
+      const ledRimMat = new THREE.MeshBasicMaterial({ color: 0x00ccff });
+      const ledRim = new THREE.Mesh(ledRimGeo, ledRimMat);
+      ledRim.position.y = -0.78;
+      canopyGroup.add(ledRim);
+
+      // Canopy Under-Ceiling Warm Lights
+      const ceilingLight = new THREE.PointLight(0xffdf85, 2.4, 18);
+      ceilingLight.position.set(0, -1.2, 0);
+      canopyGroup.add(ceilingLight);
+
+      // 4 White Structural Pillars
+      const pillarGeo = new THREE.BoxGeometry(0.65, 6.2, 0.65);
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.25,
+        metalness: 0.4,
+      });
+      const pillarPositions = [
+        [-4.2, 3.1, -2.2],
+        [1.2, 3.1, -2.2],
+        [-4.2, 3.1, 5.2],
+        [1.2, 3.1, 5.2],
+      ];
+      pillarPositions.forEach(pos => {
+        const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+        pillar.position.set(...pos);
+        pillar.castShadow = true;
+        stationGroup.add(pillar);
+      });
+
+      // 3. Fuel Dispenser Islands & Red/Chrome Fuel Pumps
+      function createFuelPump(x, z) {
+        const pump = new THREE.Group();
+        pump.position.set(x, 0, z);
+
+        // Concrete Island Base
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.24, 2.8),
+          new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 })
+        );
+        base.position.y = 0.12;
+        pump.add(base);
+
+        // Red Lower Body
+        const lowerBody = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 1.25, 1.3),
+          new THREE.MeshStandardMaterial({ color: 0xe60023, roughness: 0.3, metalness: 0.4 })
+        );
+        lowerBody.position.y = 0.85;
+        pump.add(lowerBody);
+
+        // Digital Display Screen (Glowing Gold/Cyan)
+        const screen = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.65, 1.15),
+          new THREE.MeshStandardMaterial({
+            color: 0x091326,
+            emissive: 0xffb800,
+            emissiveIntensity: 0.45,
+          })
+        );
+        screen.position.y = 1.75;
+        pump.add(screen);
+
+        // White/Chrome Top Arch
+        const arch = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.32, 1.4),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.6, roughness: 0.2 })
+        );
+        arch.position.y = 2.25;
+        pump.add(arch);
+
+        stationGroup.add(pump);
+      }
+
+      createFuelPump(-4.2, 1.5);
+      createFuelPump(1.2, 1.5);
+
+      // 4. RENZ 24/7 Mini-Mart Convenience Store (Background Right)
+      const storeGroup = new THREE.Group();
+      storeGroup.position.set(6.5, 0, -4.5);
+      stationGroup.add(storeGroup);
+
+      const storeBody = new THREE.Mesh(
+        new THREE.BoxGeometry(7.5, 3.8, 5.5),
+        new THREE.MeshStandardMaterial({ color: 0x0b2254, roughness: 0.4, metalness: 0.3 })
+      );
+      storeBody.position.y = 1.9;
+      storeGroup.add(storeBody);
+
+      // Glowing Warm Interior Window
+      const windowGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(6.6, 2.2, 0.15),
+        new THREE.MeshStandardMaterial({
+          color: 0xffd166,
+          emissive: 0xff9f1c,
+          emissiveIntensity: 0.85,
+          roughness: 0.15,
+        })
+      );
+      windowGlass.position.set(0, 1.6, 2.75);
+      storeGroup.add(windowGlass);
+
+      // Store Red Roof Fascia
+      const storeFascia = new THREE.Mesh(
+        new THREE.BoxGeometry(7.9, 0.65, 5.9),
+        new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.3 })
+      );
+      storeFascia.position.y = 3.95;
+      storeGroup.add(storeFascia);
+
+      // 5. Highway Totem Price Sign (Left Foreground)
+      const totemGroup = new THREE.Group();
+      totemGroup.position.set(-10.5, 0, 5.5);
+      stationGroup.add(totemGroup);
+
+      const totemPole = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 7.2, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x051c4d, metalness: 0.5, roughness: 0.3 })
+      );
+      totemPole.position.y = 3.6;
+      totemGroup.add(totemPole);
+
+      const totemHeader = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 1.4, 0.72),
+        new THREE.MeshStandardMaterial({
+          color: 0xe60023,
+          emissive: 0x660010,
+          emissiveIntensity: 0.5,
+        })
+      );
+      totemHeader.position.y = 6.6;
+      totemGroup.add(totemHeader);
+
+      // 6. Floating 3D Golden Fuel Energy Droplets / Particles
+      const particleCount = 140;
+      const pGeo = new THREE.BufferGeometry();
+      const pPositions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pPositions[i * 3] = (Math.random() - 0.5) * 34;
+        pPositions[i * 3 + 1] = Math.random() * 14 + 0.5;
+        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: 0xffd000,
+        size: 0.24,
+        transparent: true,
+        opacity: 0.85,
+      });
+      fuelParticles = new THREE.Points(pGeo, pMat);
+      scene.add(fuelParticles);
+
+      // Event Listeners for Mouse Parallax, Scroll Camera & Explore Orbit
+      window.addEventListener('resize', onWindowResize);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('scroll', onPageScroll, { passive: true });
+
+      container.addEventListener('mousedown', e => {
+        if (!isExploreMode) return;
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('wheel', e => {
+        if (!isExploreMode) return;
+        targetOrbit.radius = Math.max(9, Math.min(36, targetOrbit.radius + e.deltaY * 0.015));
+      }, { passive: true });
+
+      // Touch support for 3D orbit mode
+      container.addEventListener('touchstart', e => {
+        if (!isExploreMode || e.touches.length !== 1) return;
+        isDragging = true;
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      container.addEventListener('touchmove', e => {
+        if (!isExploreMode || !isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouse.x;
+        const dy = e.touches[0].clientY - prevMouse.y;
+        targetOrbit.theta -= dx * 0.007;
+        targetOrbit.phi = Math.max(0.35, Math.min(1.48, targetOrbit.phi - dy * 0.007));
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isDragging = false; });
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function onMouseMove(e) {
+      mouseParallax.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseParallax.y = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      if (isExploreMode && isDragging) {
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        targetOrbit.theta -= dx * 0.007;
+        targetOrbit.phi = Math.max(0.35, Math.min(1.48, targetOrbit.phi - dy * 0.007));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      }
+    }
+
+    // Smoothly transition 3D camera as user scrolls down the webpage
+    function onPageScroll() {
+      if (isExploreMode) return;
+      const scrollY = window.scrollY;
+      const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, scrollY / maxScroll);
+
+      targetOrbit.theta = 0.58 + progress * 1.45;
+      targetOrbit.phi = 1.24 - progress * 0.16;
+      targetOrbit.radius = 24 - Math.sin(progress * Math.PI) * 5;
+    }
+
+    // Camera Presets for Interactive Buttons
+    function setCameraPreset(preset) {
+      if (preset === 'overview') {
+        targetOrbit = { theta: 0.55, phi: 1.22, radius: 22 };
+        desiredLookAt.set(-1, 2.5, 1);
+      } else if (preset === 'pumps') {
+        targetOrbit = { theta: 0.18, phi: 1.32, radius: 12.5 };
+        desiredLookAt.set(-1.5, 1.5, 1.5);
+      } else if (preset === 'store') {
+        targetOrbit = { theta: -0.45, phi: 1.28, radius: 15.5 };
+        desiredLookAt.set(5.5, 2.0, -3.5);
+      }
+    }
+
+    // Toggle Full 3D Orbit Exploration Mode
+    function toggleExplore3D(enable) {
+      isExploreMode = enable;
+      const container = document.getElementById('webgl-container');
+      const siteWrapper = document.getElementById('site-wrapper');
+      const hud = document.getElementById('explore-hud');
+
+      if (enable) {
+        container.classList.add('interactive-3d');
+        siteWrapper.style.opacity = '0.12';
+        siteWrapper.style.pointerEvents = 'none';
+        hud.classList.remove('hidden');
+        setCameraPreset('overview');
+      } else {
+        container.classList.remove('interactive-3d');
+        siteWrapper.style.opacity = '1';
+        siteWrapper.style.pointerEvents = 'auto';
+        hud.classList.add('hidden');
+        onPageScroll();
+      }
+    }
+
+    // Main Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const time = performance.now() * 0.001;
+
+      // Float golden fuel particles gently upward
+      if (fuelParticles) {
+        fuelParticles.rotation.y = time * 0.08;
+        fuelParticles.position.y = Math.sin(time * 1.2) * 0.35;
+      }
+
+      // Smooth spherical camera interpolation + subtle mouse parallax
+      const pTheta = targetOrbit.theta + (isExploreMode ? 0 : mouseParallax.x * 0.08);
+      const pPhi = targetOrbit.phi + (isExploreMode ? 0 : mouseParallax.y * 0.04);
+
+      currentOrbit.theta += (pTheta - currentOrbit.theta) * 0.06;
+      currentOrbit.phi += (pPhi - currentOrbit.phi) * 0.06;
+      currentOrbit.radius += (targetOrbit.radius - currentOrbit.radius) * 0.06;
+      lookAtTarget.lerp(desiredLookAt, 0.06);
+
+      camera.position.x = lookAtTarget.x + currentOrbit.radius * Math.sin(currentOrbit.phi) * Math.sin(currentOrbit.theta);
+      camera.position.y = lookAtTarget.y + currentOrbit.radius * Math.cos(currentOrbit.phi);
+      camera.position.z = lookAtTarget.z + currentOrbit.radius * Math.sin(currentOrbit.phi) * Math.cos(currentOrbit.theta);
+      camera.lookAt(lookAtTarget);
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      init3DScene();
+      animate();
+    };
+  </script>
+</body>
+</html>
